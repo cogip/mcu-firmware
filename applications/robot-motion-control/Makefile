@@ -21,6 +21,10 @@ USEMODULE += parameter
 CFLAGS += -DCONFIG_MOTOR_DRIVER_MAX=2
 CFLAGS += -DROBOT_ID=$(ROBOT_ID)
 
+# Board address on the robot private link 192.168.3.(10 + BOARD_INSTANCE),
+# TFTP via the robot host on port 90(10 + BOARD_INSTANCE)
+FW_UPDATE_IP_BASE ?= 10
+
 include ../../Makefile.include
 
 ..build-message-robot-id:
