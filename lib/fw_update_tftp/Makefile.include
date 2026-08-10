@@ -1,0 +1,13 @@
+USEMODULE_INCLUDES_fw_update_tftp := $(LAST_MAKEFILEDIR)/include
+USEMODULE_INCLUDES += $(USEMODULE_INCLUDES_fw_update_tftp)
+
+# Board address 192.168.3.(FW_UPDATE_IP_BASE + BOARD_INSTANCE): the application
+# owns a block of 10, BOARD_INSTANCE tells identical boards apart on one robot
+BOARD_INSTANCE ?= 0
+ifeq (,$(filter 0 1 2 3 4 5 6 7 8 9,$(BOARD_INSTANCE)))
+  $(error BOARD_INSTANCE must be 0..9, got "$(BOARD_INSTANCE)")
+endif
+ifneq (,$(FW_UPDATE_IP_BASE))
+  FW_UPDATE_IP_ADDR := $(shell expr $(FW_UPDATE_IP_BASE) + $(BOARD_INSTANCE))
+  CFLAGS += -DFW_UPDATE_IP_LAST_OCTET=$(FW_UPDATE_IP_ADDR)
+endif
