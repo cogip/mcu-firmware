@@ -66,6 +66,10 @@ ifneq (,$(filter periph_eth,$(FEATURES_PROVIDED)))
   # that triggers the request, losing the leading burst of the boot dump).
   CFLAGS += -DARP_QUEUEING=1
   CFLAGS += -DARP_QUEUE_LEN=16
+  # Confirmed-boot watchdog + automatic rollback to the other slot, so a
+  # firmware pushed over flash-net that boots but crashes cannot brick the
+  # network channel indefinitely.
+  USEMODULE += boot_guard
 endif
 
 # Board features required
