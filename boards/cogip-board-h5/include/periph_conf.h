@@ -93,6 +93,8 @@ static const uart_conf_t uart_config[] = {
  * @name    PWM configuration
  *
  * Motion motor PWM on TIM1: PA8 = CH1 (left), PA9 = CH2 (right).
+ * TIM17: PC2 = CH1, second motor of the PAMI DRV8838 motor board, whose first
+ * motor is on PA9.
  * @{
  */
 static const pwm_conf_t pwm_config[] = {
@@ -103,6 +105,19 @@ static const pwm_conf_t pwm_config[] = {
             {
                 {.pin = GPIO_PIN(PORT_A, 8), .cc_chan = 0}, /* left motor PWM  */
                 {.pin = GPIO_PIN(PORT_A, 9), .cc_chan = 1}, /* right motor PWM */
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+            },
+        .af = GPIO_AF1,
+        .bus = APB2,
+    },
+    {
+        .dev = TIM17,
+        .rcc_mask = RCC_APB2ENR_TIM17EN,
+        .chan =
+            {
+                {.pin = GPIO_PIN(PORT_C, 2), .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
                 {.pin = GPIO_UNDEF, .cc_chan = 0},
                 {.pin = GPIO_UNDEF, .cc_chan = 0},
             },
