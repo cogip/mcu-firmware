@@ -35,8 +35,14 @@ make -j$(nproc) -C applications/<app_name>
 # Build with specific board
 make -j$(nproc) BOARD=<board_name> -C applications/<app_name>
 
-# Available boards: cogip-board, cogip-native
+# Available boards: cogip-board, cogip-board-h5, cogip-native
 # Example: make -j$(nproc) BOARD=cogip-native -C applications/robot-motion-control
+
+# PAMI DRV8838 motor board on cogip-board-h5 (the DRV8873 board is the default)
+# USEMODULE must come from the environment: on the make command line it would
+# override the modules of the application
+USEMODULE=pf_motion_motor_board_drv8838 make -j$(nproc) BOARD=cogip-board-h5 ROBOT_ID=3 \
+    -C applications/robot-motion-control
 ```
 
 ### Building with Robot ID
@@ -89,7 +95,8 @@ tools/check-codingrules.sh apply
   - power-supply-control: Power management application
 
 - **boards/**: Board-specific configurations
-  - cogip-board: Physical STM32F4 board
+  - cogip-board: STM32G474 module
+  - cogip-board-h5: STM32H563 CAN and Ethernet module (RTT console)
   - cogip-native: Native simulation board for x86_64
 
 - **motion_control/**: Motion control subsystem
@@ -110,7 +117,7 @@ tools/check-codingrules.sh apply
 - **examples/**: Example applications for testing specific features
 
 ### Key Build Variables
-- `BOARD`: Target board (cogip-board or cogip-native)
+- `BOARD`: Target board (cogip-board, cogip-board-h5 or cogip-native)
 - `ROBOT_ID`: Robot identifier for multi-robot setups
 - `RIOTBASE`: Path to RIOT-OS repository (defaults to ../RIOT)
 - `MCUFIRMWAREBASE`: Path to this firmware repository
