@@ -32,9 +32,9 @@ bool CanProtobuf::init(struct can_filter* filter)
 
 void CanProtobuf::start_reader()
 {
-    reader_pid_ = thread_create(reader_stack_, sizeof(reader_stack_), CANPB_READER_PRIO,
-                                THREAD_CREATE_STACKTEST, message_reader_wrapper,
-                                static_cast<void*>(this), "Protobuf reader");
+    reader_pid_ =
+        thread_create(reader_stack_, sizeof(reader_stack_), CANPB_READER_PRIO, 0,
+                      message_reader_wrapper, static_cast<void*>(this), "Protobuf reader");
 }
 
 void CanProtobuf::message_reader()

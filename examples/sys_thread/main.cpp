@@ -68,8 +68,8 @@ static void* _thread_buggy(void* data)
 
 static void thread_buggy_start(void)
 {
-    thread_create(_thread_buggy_stack, sizeof(_thread_buggy_stack), THREAD_PRIORITY_MAIN - 1,
-                  THREAD_CREATE_STACKTEST, _thread_buggy, NULL, "Buggy thread");
+    thread_create(_thread_buggy_stack, sizeof(_thread_buggy_stack), THREAD_PRIORITY_MAIN - 1, 0,
+                  _thread_buggy, NULL, "Buggy thread");
 }
 
 int main(void)

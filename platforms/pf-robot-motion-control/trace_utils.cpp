@@ -83,14 +83,14 @@ static void* _thread_telemetry(void* arg)
 void trace_start(void)
 {
     /* Start the state thread */
-    thread_create(state_thread_stack, sizeof(state_thread_stack), TRACE_PRIO,
-                  THREAD_CREATE_STACKTEST, _thread_state, NULL, "State thread");
+    thread_create(state_thread_stack, sizeof(state_thread_stack), TRACE_PRIO, 0, _thread_state,
+                  NULL, "State thread");
 
     /* Start the pose thread */
-    thread_create(pose_thread_stack, sizeof(pose_thread_stack), TRACE_PRIO, THREAD_CREATE_STACKTEST,
-                  _thread_pose, NULL, "Pose thread");
+    thread_create(pose_thread_stack, sizeof(pose_thread_stack), TRACE_PRIO, 0, _thread_pose, NULL,
+                  "Pose thread");
 
     /* Start the telemetry thread */
-    thread_create(telemetry_thread_stack, sizeof(telemetry_thread_stack), TRACE_PRIO,
-                  THREAD_CREATE_STACKTEST, _thread_telemetry, NULL, "Telemetry thread");
+    thread_create(telemetry_thread_stack, sizeof(telemetry_thread_stack), TRACE_PRIO, 0,
+                  _thread_telemetry, NULL, "Telemetry thread");
 }
