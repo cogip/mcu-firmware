@@ -1,3 +1,10 @@
+# Console over SEGGER RTT by default, read through the debug probe used to
+# flash (make term). An application selecting another stdio_% module, such as
+# stdio_uart for the DBG_UART header, takes precedence.
+ifneq (,$(filter stdio_default,$(USEMODULE)))
+  USEMODULE += stdio_rtt
+endif
+
 # Pull in the STM32 Ethernet MAC driver when a network device is requested
 ifneq (,$(filter netdev_default,$(USEMODULE)))
   USEMODULE += stm32_eth

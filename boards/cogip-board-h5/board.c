@@ -23,6 +23,9 @@
 
 #include "mtd_conf.h"
 #include "periph/gpio.h"
+#ifdef MODULE_STDIO_RTT
+#include "pm_layered.h"
+#endif
 
 /*
  * Settings storage MTD (FlashDB backend), backed by the last 4 flash sectors
@@ -58,6 +61,12 @@ void board_init(void)
     // Setup and set heartbeat LED
     gpio_init(HEARTBEAT_LED, GPIO_OUT);
     gpio_set(HEARTBEAT_LED);
+
+#ifdef MODULE_STDIO_RTT
+    // While the core sleeps, the debug probe reads the memory as zeros and
+    // cannot reach the RTT buffers: never enter the idle mode
+    pm_block(STM32_PM_IDLE);
+#endif
 
     puts("Board successfully initialized.");
 }

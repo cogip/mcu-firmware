@@ -17,6 +17,10 @@ PROGRAMMERS_SUPPORTED += openocd
 PROGRAMMERS_SUPPORTED += jlink
 JLINK_DEVICE ?= STM32H563RI
 
+# RTT terminal with a J-Link (make term): keep the J-Link Commander used as
+# RTT server alive
+term: export JLINK = $(MCUFIRMWAREBASE)/tools/jlink-commander-keep-open.sh
+
 # Setup of programmer and serial is shared between STM32 based boards.
 # With no board-local dist/openocd.cfg, OPENOCD_CONFIG falls back to the
 # shared boards/common/stm32/dist/stm32h5.cfg (target/stm32h5x.cfg).
