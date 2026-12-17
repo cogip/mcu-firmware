@@ -11,3 +11,7 @@ endif
 ifneq (,$(filter native%,$(CPU)))
     CFLAGS += -DUART_NUMOF=2
 endif
+
+# Motor board selection, the DRV8873 board is the default:
+# - pf_motion_motor_board_drv8838: PAMI board with two DRV8838
+PSEUDOMODULES += pf_motion_motor_board_drv8838

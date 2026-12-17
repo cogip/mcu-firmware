@@ -79,12 +79,22 @@ static cogip::path::Pose target_pose;
 // Target speed
 static cogip::cogip_defs::Polar target_speed;
 
+#ifdef MOTION_MOTOR_DRIVER_PER_MOTOR
+/// Motor drivers, one per motor
+static cogip::motor::MotorDriverRIOT left_motor_driver(motion_motors_params[MOTOR_LEFT]);
+static cogip::motor::MotorDriverRIOT right_motor_driver(motion_motors_params[MOTOR_RIGHT]);
+
+/// Motors
+static cogip::motor::MotorRIOT left_motor(left_motor_driver, 0);
+static cogip::motor::MotorRIOT right_motor(right_motor_driver, 0);
+#else
 /// Motor driver
 static cogip::motor::MotorDriverDRV8873 motor_driver(motion_motors_params);
 
 /// Motors
 static cogip::motor::MotorRIOT left_motor(motor_driver, MOTOR_LEFT);
 static cogip::motor::MotorRIOT right_motor(motor_driver, MOTOR_RIGHT);
+#endif
 
 static cogip::drive_controller::DifferentialDriveControllerParameters
     drive_controller_params(motor_wheels_diameter_mm, motor_wheels_diameter_mm,
