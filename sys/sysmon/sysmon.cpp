@@ -207,8 +207,7 @@ static void* _thread_status_updater(void* data)
 void sysmon_start(void)
 {
     thread_create(_sysmon_updater_thread_stack, sizeof(_sysmon_updater_thread_stack),
-                  THREAD_PRIORITY_MAIN - 1, THREAD_CREATE_STACKTEST, _thread_status_updater, NULL,
-                  "System monitor");
+                  THREAD_PRIORITY_MAIN - 1, 0, _thread_status_updater, NULL, "System monitor");
 }
 
 } // namespace sysmon
