@@ -1,6 +1,6 @@
 #pragma once
 
-#include "motor/MotorDriverDRV8873.hpp"
+#include "motor/MotorDriverInterface.hpp"
 #include "motor/MotorInterface.hpp"
 
 namespace cogip {
@@ -10,7 +10,7 @@ namespace motor {
 class MotorRIOT : public MotorInterface
 {
   public:
-    MotorRIOT(MotorDriverRIOT& driver, int id) : driver_(driver), id_(id) {}
+    MotorRIOT(MotorDriverInterface& driver, int id) : driver_(driver), id_(id) {}
 
     /// @brief Init the motor and its driver
     /// @return 0 on success, negative on error
@@ -49,7 +49,7 @@ class MotorRIOT : public MotorInterface
     }
 
   private:
-    MotorDriverRIOT& driver_;
+    MotorDriverInterface& driver_;
     int id_;
 };
 
