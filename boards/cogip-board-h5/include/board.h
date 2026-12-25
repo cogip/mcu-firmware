@@ -37,10 +37,6 @@ extern "C" {
 /* Not connected GPIO for fake use (broken out to the J8/J9 connectors) */
 #define GPIO_OUTPUT_UNUSED GPIO_PIN(PORT_B, 8)
 
-/* Motor 0 brake: the H5 J8 pinout routes this brake to PB3 (it is PC8 on the
- * G474 cogip-board). Overrides the platform default in motion_motors_params. */
-#define MOTION_MOTOR0_BRAKE_PIN GPIO_PIN(PORT_B, 3)
-
 /* LEDs (BLINK_LED net, U2 pin 56) */
 #define HEARTBEAT_LED GPIO_PIN(PORT_B, 4)
 
