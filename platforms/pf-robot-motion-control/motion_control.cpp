@@ -14,6 +14,7 @@
 #include "motion_control_common/MetaController.hpp"
 #include "motion_motors_params.hpp"
 #include "motor/MotorDriverDRV8873.hpp"
+#include "motor/MotorDriverSplit.hpp"
 #include "motor/MotorRIOT.hpp"
 #include "path/Path.hpp"
 #include "path/Pose.hpp"
@@ -80,7 +81,15 @@ static cogip::path::Pose target_pose;
 static cogip::cogip_defs::Polar target_speed;
 
 /// Motor driver
+#ifdef COGIP_MOTOR_SHIELD_DRV8838
+static cogip::motor::MotorDriverRIOT left_motor_driver(motion_motors_params[0]);
+static cogip::motor::MotorDriverRIOT right_motor_driver(motion_motors_params[1]);
+static cogip::motor::MotorDriverInterface* const motor_drivers[] = {&left_motor_driver,
+                                                                    &right_motor_driver};
+static cogip::motor::MotorDriverSplit motor_driver(motor_drivers);
+#else
 static cogip::motor::MotorDriverDRV8873 motor_driver(motion_motors_params);
+#endif
 
 /// Motors
 static cogip::motor::MotorRIOT left_motor(motor_driver, MOTOR_LEFT);
@@ -100,6 +109,14 @@ static cogip::motion_control::PlatformEngine pf_motion_control_platform_engine(
     robot_localization, drive_controller, motion_control_path,
     cogip::motion_control::pose_reached_cb_t::create<pf_pose_reached_cb>(),
     motion_control_thread_period_ms);
+
+/// Wake the motors up with the engine, pf_disable_motion_control() puts them to sleep
+static void pf_motion_control_engine_enable()
+{
+    left_motor.enable();
+    right_motor.enable();
+    pf_motion_control_platform_engine.enable();
+}
 
 /// Handle controller change request
 static void _handle_set_controller(cogip::canpb::ReadBuffer& buffer)
@@ -387,7 +404,7 @@ void pf_handle_target_pose(cogip::canpb::ReadBuffer& buffer)
 
     pf_motion_control_platform_engine.disable();
     pf_motion_control_reset_controllers();
-    pf_motion_control_platform_engine.enable();
+    pf_motion_control_engine_enable();
 }
 
 void pf_handle_speed_order(cogip::canpb::ReadBuffer& buffer)
@@ -439,7 +456,7 @@ void pf_handle_speed_order(cogip::canpb::ReadBuffer& buffer)
     pf_motion_control_platform_engine.set_timeout_ms(duration_ms);
     pf_motion_control_platform_engine.set_timeout_enable(true);
 
-    pf_motion_control_platform_engine.enable();
+    pf_motion_control_engine_enable();
 }
 
 void pf_handle_start_pose(cogip::canpb::ReadBuffer& buffer)
@@ -565,7 +582,7 @@ void pf_handle_path_start([[maybe_unused]] const cogip::canpb::ReadBuffer& buffe
     }
 
     // Re-enable engine
-    pf_motion_control_platform_engine.enable();
+    pf_motion_control_engine_enable();
 }
 
 void pf_start_motion_control(void)
@@ -631,7 +648,7 @@ void pf_disable_motion_control()
 
 void pf_enable_motion_control()
 {
-    pf_motion_control_platform_engine.enable();
+    pf_motion_control_engine_enable();
 }
 
 void pf_init_motion_control(void)

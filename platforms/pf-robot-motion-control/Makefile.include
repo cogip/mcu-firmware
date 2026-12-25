@@ -11,3 +11,13 @@ endif
 ifneq (,$(filter native%,$(CPU)))
     CFLAGS += -DUART_NUMOF=2
 endif
+
+ifeq (otos,$(LOCALIZATION))
+    CFLAGS += -DROBOT_HAS_OTOS=1
+endif
+
+# DRV8838 shield: one motor driver per motor, OTOS on the J5 I2C (soft_i2c)
+ifeq (drv8838,$(MOTOR_SHIELD))
+    CFLAGS += -DCOGIP_MOTOR_SHIELD_DRV8838
+    CFLAGS += -DSOFT_I2C_PARAM_SCL="GPIO_PIN(PORT_B,10)" -DSOFT_I2C_PARAM_SDA="GPIO_PIN(PORT_B,3)"
+endif

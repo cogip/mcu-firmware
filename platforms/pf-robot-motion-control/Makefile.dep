@@ -75,8 +75,8 @@ endif
 # Board features required
 FEATURES_REQUIRED += periph_pwm
 
-# OTOS localization support for robots using optical tracking
-ifneq (,$(filter 2,$(ROBOT_ID)))
+# Localization, chosen by the application (LOCALIZATION=otos|encoder)
+ifeq (otos,$(LOCALIZATION))
   USEMODULE += localization_otos
 else
   FEATURES_REQUIRED += periph_qdec
