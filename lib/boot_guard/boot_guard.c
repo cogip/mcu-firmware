@@ -123,6 +123,6 @@ void boot_guard_init(void)
         _state.attempts = 0;
     }
 
-    thread_create(_kicker_stack, sizeof(_kicker_stack), THREAD_PRIORITY_MAIN - 1,
-                  THREAD_CREATE_STACKTEST, _kicker_thread, NULL, "boot_guard");
+    thread_create(_kicker_stack, sizeof(_kicker_stack), THREAD_PRIORITY_MAIN - 1, 0, _kicker_thread,
+                  NULL, "boot_guard");
 }

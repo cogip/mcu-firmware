@@ -151,9 +151,9 @@ void pf_init_power_supply(void) {}
 void pf_init_power_supply_tasks(void)
 {
     // Create GPIO handling thread
-    _gpio_thread_pid = thread_create(
-        _gpio_handling_thread_stack, sizeof(_gpio_handling_thread_stack), THREAD_PRIORITY_MAIN - 1,
-        THREAD_CREATE_STACKTEST, _gpio_handling_thread, NULL, "GPIO handling thread");
+    _gpio_thread_pid = thread_create(_gpio_handling_thread_stack,
+                                     sizeof(_gpio_handling_thread_stack), THREAD_PRIORITY_MAIN - 1,
+                                     0, _gpio_handling_thread, NULL, "GPIO handling thread");
 }
 
 void send_emergency_stop_status(void)
