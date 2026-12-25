@@ -17,6 +17,6 @@ FEATURES_PROVIDED += riotboot
 
 # Not yet wired for this board (deferred, see include/periph_conf.h):
 # - periph_adc  : no STM32H5 ADC driver in RIOT yet (PA0/PC2 reserved on connectors)
-# - periph_i2c  : OTOS I2C1 shares PB6/PB7 with the left encoder (runtime-selectable)
+# - periph_i2c  : the connector I2C pair PB10/PB3 has no common I2C AF (PB3), use soft_i2c
 
 -include $(RIOTCPU)/stm32/Makefile.features

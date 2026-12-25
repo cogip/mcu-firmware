@@ -109,6 +109,19 @@ static const pwm_conf_t pwm_config[] = {
         .af = GPIO_AF1,
         .bus = APB2,
     },
+    {
+        .dev = TIM17,
+        .rcc_mask = RCC_APB2ENR_TIM17EN,
+        .chan =
+            {
+                {.pin = GPIO_PIN(PORT_C, 2), .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+            },
+        .af = GPIO_AF1,
+        .bus = APB2,
+    },
 };
 
 #define PWM_NUMOF ARRAY_SIZE(pwm_config)
