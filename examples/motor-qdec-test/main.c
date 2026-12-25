@@ -10,20 +10,20 @@
 
 #include <stdio.h>
 
-#include "periph/qdec.h"
 #include "motor_driver.h"
+#include "periph/qdec.h"
 
 #include "console.h"
 #include "motor_test.h"
 
 int main(void)
 {
-    motor_driver_t md;
+    bench_motors_t md;
     motor_result_t res[2];
 
     puts("=== cogip-board-h5 PWM + QDEC bench test ===");
 
-    if (motor_driver_init(&md, &motors_params) != 0) {
+    if (bench_init(&md, motors_params) != 0) {
         puts("motor_driver_init FAILED");
         return 1;
     }
@@ -31,29 +31,24 @@ int main(void)
     qdec_init(QDEC_DEV(0), QDEC_X4, NULL, NULL);
     qdec_init(QDEC_DEV(1), QDEC_X4, NULL, NULL);
 
-    motor_enable(&md, 0);
-    motor_enable(&md, 1);
-    motor_set(&md, 0, 0);
-    motor_set(&md, 1, 0);
-
     for (;;) {
         char s0 = identify(&md);
-        unsigned left_id  = (s0 == 'l') ? 0 : 1;
+        unsigned left_id = (s0 == 'l') ? 0 : 1;
         unsigned right_id = (s0 == 'l') ? 1 : 0;
         if (s0 != 'l') {
             puts(" motor id 0 is the RIGHT wheel -> running the test with corrected IDs");
             wait_key(" press any key to continue...\n");
         }
 
-        test_motor(&md, left_id,  "left",  'l', &res[left_id]);
+        test_motor(&md, left_id, "left", 'l', &res[left_id]);
         test_motor(&md, right_id, "right", 'r', &res[right_id]);
         report(res, 2);
         bool conf_ok = print_conf(res, 2);
 
         /* requires the stdin module (see Makefile) so getchar()/ask_char block. */
         if (conf_ok) {
-            int c = ask_char("\n [v]alidate with corrections, or [r]erun from scratch? (v/r): ",
-                             "vr");
+            int c =
+                ask_char("\n [v]alidate with corrections, or [r]erun from scratch? (v/r): ", "vr");
             if (c == 'v') {
                 validate(res);
                 puts("\npress ENTER to rerun from scratch...\n");
@@ -62,8 +57,7 @@ int main(void)
                     k = getchar();
                 } while (k != '\n' && k != '\r');
             }
-        }
-        else {
+        } else {
             puts("\npress ENTER to run the test again...\n");
             int c;
             do {
