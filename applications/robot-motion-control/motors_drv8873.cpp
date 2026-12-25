@@ -1,6 +1,13 @@
-// Project includes
-#include "board.h"
-#include "motor_driver.h"
+// Copyright (C) 2026 COGIP Robotics association <cogip35@gmail.com>
+// This file is subject to the terms and conditions of the GNU Lesser
+// General Public License v2.1. See the file LICENSE in the top level
+// directory for more details.
+
+/// @brief       Motion motors on the DRV8873 shield, both on a single driver
+/// @author      COGIP Robotics
+
+#include "motion_motors.hpp"
+#include "motor/MotorDriverDRV8873.hpp"
 
 namespace cogip {
 
@@ -8,38 +15,13 @@ namespace pf {
 
 namespace motion_control {
 
-#ifndef MOTION_MOTORS_POST_CB
-/// Motion control callback on motor_set() call
-#define MOTION_MOTORS_POST_CB nullptr
-#endif
-
-/*
- * Motor brake pins are board hardware: the J8/J9 connector pinout was
- * reassigned between the G474 module (cogip-board) and the STM32H563 module
- * (cogip-board-h5), so a brake can land on a different MCU pin per board. The
- * defaults below match cogip-board (G4); a board that routes a brake elsewhere
- * overrides the matching macro in its own board.h (included above), e.g.
- * cogip-board-h5 defines MOTION_MOTOR0_BRAKE_PIN = PB3.
- */
+/* DRV8873 brake pins (cogip-board), a board may override them in its board.h */
 #ifndef MOTION_MOTOR0_BRAKE_PIN
 #define MOTION_MOTOR0_BRAKE_PIN GPIO_PIN(PORT_C, 8)
 #endif
 #ifndef MOTION_MOTOR1_BRAKE_PIN
 #define MOTION_MOTOR1_BRAKE_PIN GPIO_PIN(PORT_B, 2)
 #endif
-
-/**
- * @brief Simulate QDEC on motor_set() calls
- *
- * @param[in] motor_driver      motor driver to which motor is attached
- * @param[in] motor_id          motor ID on driver
- * @param[in] pwm_duty_cycle    Signed PWM duty_cycle to set motor speed and
- * direction
- *
- * @return                      0 on success
- */
-void cogip_native_motor_driver_qdec_simulation(const motor_driver_t* motor_driver, uint8_t motor_id,
-                                               int32_t pwm_duty_cycle);
 
 /// Motion control motors
 static const motor_driver_params_t motion_motors_params = {
@@ -71,6 +53,12 @@ static const motor_driver_params_t motion_motors_params = {
             },
         },
     .motor_set_post_cb = MOTION_MOTORS_POST_CB};
+
+cogip::motor::MotorDriverInterface& pf_motion_motor_driver()
+{
+    static cogip::motor::MotorDriverDRV8873 motor_driver(motion_motors_params);
+    return motor_driver;
+}
 
 } // namespace motion_control
 

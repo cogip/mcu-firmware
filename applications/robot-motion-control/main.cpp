@@ -29,6 +29,11 @@ int main(void)
         LOG_INFO("Running slot: none (flashed without riotboot)\n");
     }
 #endif
+#ifdef ROBOT_HAS_OTOS
+    LOG_INFO("Localization: otos\n");
+#else
+    LOG_INFO("Localization: encoder\n");
+#endif
 
     pf_init();
     app_init();

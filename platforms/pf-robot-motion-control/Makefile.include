@@ -11,3 +11,7 @@ endif
 ifneq (,$(filter native%,$(CPU)))
     CFLAGS += -DUART_NUMOF=2
 endif
+
+ifeq (otos,$(LOCALIZATION))
+    CFLAGS += -DROBOT_HAS_OTOS=1
+endif
