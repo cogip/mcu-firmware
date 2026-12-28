@@ -49,6 +49,12 @@ constexpr uint8_t REG_ACC_STDDEV_XL = 0x3E;
 /// @{
 constexpr float POS_LSB_TO_METERS = 10.0f / 32768.0f;
 constexpr float HEADING_LSB_TO_RAD = 3.14159265358979323846f / 32768.0f;
+/// Velocity: int16, range +-5 m/s and +-2000 deg/s
+constexpr float VEL_LSB_TO_METERS_PER_S = 5.0f / 32768.0f;
+constexpr float HEADING_VEL_LSB_TO_DEG_PER_S = 2000.0f / 32768.0f;
+/// Acceleration: int16, range +-16 g and +-pi * 1000 rad/s2
+constexpr float ACC_LSB_TO_METERS_PER_S2 = 16.0f * 9.80665f / 32768.0f;
+constexpr float HEADING_ACC_LSB_TO_RAD_PER_S2 = 3.14159265358979323846f * 1000.0f / 32768.0f;
 constexpr float METERS_TO_MM = 1000.0f;
 constexpr float RAD_TO_DEG = 180.0f / 3.14159265358979323846f;
 /// @}
@@ -56,9 +62,9 @@ constexpr float RAD_TO_DEG = 180.0f / 3.14159265358979323846f;
 /// 2D pose data structure
 struct Pose2D
 {
-    float x; ///< X position in mm
-    float y; ///< Y position in mm
-    float h; ///< Heading in degrees
+    float x; ///< X in mm (mm/s, mm/s2 for velocity, acceleration)
+    float y; ///< Y in mm (mm/s, mm/s2 for velocity, acceleration)
+    float h; ///< Heading in degrees (deg/s, deg/s2 for velocity, acceleration)
 };
 
 } // namespace otos

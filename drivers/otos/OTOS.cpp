@@ -74,12 +74,14 @@ int OTOS::update()
         return ret;
     }
 
-    ret = read_pose2d(REG_VEL_XL, velocity_, POS_LSB_TO_MM, HEADING_LSB_TO_DEG);
+    ret = read_pose2d(REG_VEL_XL, velocity_, VEL_LSB_TO_METERS_PER_S * METERS_TO_MM,
+                      HEADING_VEL_LSB_TO_DEG_PER_S);
     if (ret < 0) {
         return ret;
     }
 
-    ret = read_pose2d(REG_ACC_XL, acceleration_, POS_LSB_TO_MM, HEADING_LSB_TO_DEG);
+    ret = read_pose2d(REG_ACC_XL, acceleration_, ACC_LSB_TO_METERS_PER_S2 * METERS_TO_MM,
+                      HEADING_ACC_LSB_TO_RAD_PER_S2 * RAD_TO_DEG);
     if (ret < 0) {
         return ret;
     }

@@ -37,9 +37,12 @@ class LocalizationOTOS : public LocalizationInterface
                    const cogip::parameter::ParameterInterface<float>& angular_scalar_,
                    const cogip::parameter::ParameterInterface<float>& offset_x_mm_,
                    const cogip::parameter::ParameterInterface<float>& offset_y_mm_,
-                   const cogip::parameter::ParameterInterface<float>& offset_h_deg_)
+                   const cogip::parameter::ParameterInterface<float>& offset_h_deg_,
+                   const cogip::parameter::ParameterInterface<float>& velocity_fusion_tau_ms_,
+                   float period_ms_)
             : linear_scalar(linear_scalar_), angular_scalar(angular_scalar_),
-              offset_x_mm(offset_x_mm_), offset_y_mm(offset_y_mm_), offset_h_deg(offset_h_deg_)
+              offset_x_mm(offset_x_mm_), offset_y_mm(offset_y_mm_), offset_h_deg(offset_h_deg_),
+              velocity_fusion_tau_ms(velocity_fusion_tau_ms_), period_ms(period_ms_)
         {
         }
 
@@ -48,6 +51,10 @@ class LocalizationOTOS : public LocalizationInterface
         const cogip::parameter::ParameterInterface<float>& offset_x_mm;
         const cogip::parameter::ParameterInterface<float>& offset_y_mm;
         const cogip::parameter::ParameterInterface<float>& offset_h_deg;
+        /// Time constant of the speed fusion: below it the speeds follow the pose difference,
+        /// above it the chip velocity. 0 uses the pose difference only.
+        const cogip::parameter::ParameterInterface<float>& velocity_fusion_tau_ms;
+        float period_ms;
     };
 
     /// @brief Constructor
@@ -94,6 +101,10 @@ class LocalizationOTOS : public LocalizationInterface
     cogip::cogip_defs::Pose prev_pose_;
     cogip::cogip_defs::Polar polar_;
     bool first_update_;
+    float fused_linear_mm_per_s_ = 0.0f;
+    float fused_angular_deg_per_s_ = 0.0f;
+    float prev_chip_linear_mm_per_s_ = 0.0f;
+    float prev_chip_angular_deg_per_s_ = 0.0f;
 };
 
 } // namespace localization

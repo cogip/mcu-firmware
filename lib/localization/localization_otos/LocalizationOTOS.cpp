@@ -11,7 +11,9 @@
 
 #include <cmath>
 
+#include "KeyHash.hpp"
 #include "localization/LocalizationOTOS.hpp"
+#include "telemetry/Telemetry.hpp"
 #include "trigonometry.h"
 
 namespace cogip {
@@ -118,6 +120,13 @@ int LocalizationOTOS::update()
     if (first_update_) {
         polar_.set_distance(0.0f);
         polar_.set_angle(0.0f);
+        fused_linear_mm_per_s_ = 0.0f;
+        fused_angular_deg_per_s_ = 0.0f;
+        const auto& velocity = otos_.velocity();
+        const float heading_now_rad = DEG2RAD(pose_.O());
+        prev_chip_linear_mm_per_s_ =
+            velocity.x * cos(heading_now_rad) + velocity.y * sin(heading_now_rad);
+        prev_chip_angular_deg_per_s_ = velocity.h;
         first_update_ = false;
         return 0;
     }
@@ -131,6 +140,35 @@ int LocalizationOTOS::update()
 
     // Compute angular delta, normalized to [-180, 180]
     float delta_angular = limit_angle_deg(pose_.O() - prev_pose_.O());
+
+    // The chip updates its pose faster than this loop and not in sync, so a pose difference
+    // sometimes holds one chip update more. The chip velocity has no such step but is biased
+    // at low speed. A complementary filter keeps the slow part of the former and the fast
+    // part of the latter.
+    const auto& velocity = otos_.velocity();
+    const float heading_now_rad = DEG2RAD(pose_.O());
+    const float chip_linear_mm_per_s =
+        velocity.x * cos(heading_now_rad) + velocity.y * sin(heading_now_rad);
+    telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_linear_speed"),
+                                      chip_linear_mm_per_s);
+    telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_angular_speed"), velocity.h);
+    telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_velocity_x"), velocity.x);
+    telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_velocity_y"), velocity.y);
+    const float period_s = params_.period_ms / 1000.0f;
+    const float pose_linear_mm_per_s = delta_linear / period_s;
+    const float pose_angular_deg_per_s = delta_angular / period_s;
+    const float tau_ms = params_.velocity_fusion_tau_ms.get();
+    const float chip_weight = tau_ms / (tau_ms + params_.period_ms);
+    fused_linear_mm_per_s_ =
+        chip_weight * (fused_linear_mm_per_s_ + chip_linear_mm_per_s - prev_chip_linear_mm_per_s_) +
+        (1.0f - chip_weight) * pose_linear_mm_per_s;
+    fused_angular_deg_per_s_ =
+        chip_weight * (fused_angular_deg_per_s_ + velocity.h - prev_chip_angular_deg_per_s_) +
+        (1.0f - chip_weight) * pose_angular_deg_per_s;
+    prev_chip_linear_mm_per_s_ = chip_linear_mm_per_s;
+    prev_chip_angular_deg_per_s_ = velocity.h;
+    delta_linear = fused_linear_mm_per_s_ * period_s;
+    delta_angular = fused_angular_deg_per_s_ * period_s;
 
     polar_.set_distance(delta_linear);
     polar_.set_angle(delta_angular);

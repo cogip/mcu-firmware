@@ -157,3 +157,6 @@ constexpr float default_otos_angular_scalar = 1.0f;
 constexpr float default_otos_offset_x_mm = 0.0f;
 constexpr float default_otos_offset_y_mm = 0.0f;
 constexpr float default_otos_offset_h_deg = 0.0f;
+// Speed fusion time constant (ms) between the pose difference and the chip velocity,
+// 0 for the pose difference only
+constexpr float default_otos_velocity_fusion_tau_ms = 0;

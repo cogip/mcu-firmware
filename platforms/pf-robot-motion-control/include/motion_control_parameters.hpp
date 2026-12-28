@@ -44,6 +44,7 @@ constexpr uint32_t OTOS_ANGULAR_SCALAR_KEY = "otos_angular_scalar"_key_hash;
 constexpr uint32_t OTOS_OFFSET_X_KEY = "otos_offset_x_mm"_key_hash;
 constexpr uint32_t OTOS_OFFSET_Y_KEY = "otos_offset_y_mm"_key_hash;
 constexpr uint32_t OTOS_OFFSET_H_KEY = "otos_offset_h_deg"_key_hash;
+constexpr uint32_t OTOS_VELOCITY_FUSION_TAU_KEY = "otos_velocity_fusion_tau_ms"_key_hash;
 #endif
 
 // Linear pose PID
@@ -186,6 +187,7 @@ inline cogip::parameter::Parameter<float, cogip::parameter::WithBounds<0.872f, 1
 inline cogip::parameter::Parameter<float, cogip::parameter::WithFlashStorage<OTOS_OFFSET_X_KEY>> otos_offset_x_mm{default_otos_offset_x_mm};
 inline cogip::parameter::Parameter<float, cogip::parameter::WithFlashStorage<OTOS_OFFSET_Y_KEY>> otos_offset_y_mm{default_otos_offset_y_mm};
 inline cogip::parameter::Parameter<float, cogip::parameter::WithFlashStorage<OTOS_OFFSET_H_KEY>> otos_offset_h_deg{default_otos_offset_h_deg};
+inline cogip::parameter::Parameter<float, cogip::parameter::Clamp<0, 1000>, cogip::parameter::WithFlashStorage<OTOS_VELOCITY_FUSION_TAU_KEY>> otos_velocity_fusion_tau_ms{default_otos_velocity_fusion_tau_ms};
 #endif
 
 // Linear pose PID (QUADPID chain)
