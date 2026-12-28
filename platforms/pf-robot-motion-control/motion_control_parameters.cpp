@@ -43,6 +43,9 @@ static const ParameterHandlerType::Registry registry = {
     /// OTOS localization calibration scalars
     {OTOS_LINEAR_SCALAR_KEY, otos_linear_scalar},
     {OTOS_ANGULAR_SCALAR_KEY, otos_angular_scalar},
+    {OTOS_OFFSET_X_KEY, otos_offset_x_mm},
+    {OTOS_OFFSET_Y_KEY, otos_offset_y_mm},
+    {OTOS_OFFSET_H_KEY, otos_offset_h_deg},
 #endif
     /// QuadPID chain PID parameters
     // Linear pose PID

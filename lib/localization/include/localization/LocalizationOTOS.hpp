@@ -28,15 +28,16 @@ class LocalizationOTOS : public LocalizationInterface
   public:
     /// @brief OTOS configuration parameters.
     /// @details Holds references to the live linear / angular calibration
-    /// scalars; any runtime change to these parameters is picked up by
-    /// update() through the ParameterInterface::has_changed() poll. Offsets
-    /// describe the sensor-to-robot mounting geometry and stay as plain
-    /// floats (measured once at assembly).
+    /// scalars and to the mounting pose of the sensor; any runtime change
+    /// to these parameters is picked up by update() through the
+    /// ParameterInterface::has_changed() poll.
     struct Parameters
     {
         Parameters(const cogip::parameter::ParameterInterface<float>& linear_scalar_,
                    const cogip::parameter::ParameterInterface<float>& angular_scalar_,
-                   float offset_x_mm_ = 0.0f, float offset_y_mm_ = 0.0f, float offset_h_deg_ = 0.0f)
+                   const cogip::parameter::ParameterInterface<float>& offset_x_mm_,
+                   const cogip::parameter::ParameterInterface<float>& offset_y_mm_,
+                   const cogip::parameter::ParameterInterface<float>& offset_h_deg_)
             : linear_scalar(linear_scalar_), angular_scalar(angular_scalar_),
               offset_x_mm(offset_x_mm_), offset_y_mm(offset_y_mm_), offset_h_deg(offset_h_deg_)
         {
@@ -44,9 +45,9 @@ class LocalizationOTOS : public LocalizationInterface
 
         const cogip::parameter::ParameterInterface<float>& linear_scalar;
         const cogip::parameter::ParameterInterface<float>& angular_scalar;
-        float offset_x_mm;
-        float offset_y_mm;
-        float offset_h_deg;
+        const cogip::parameter::ParameterInterface<float>& offset_x_mm;
+        const cogip::parameter::ParameterInterface<float>& offset_y_mm;
+        const cogip::parameter::ParameterInterface<float>& offset_h_deg;
     };
 
     /// @brief Constructor
@@ -74,15 +75,18 @@ class LocalizationOTOS : public LocalizationInterface
     void reset() override;
 
     /// @brief Read fresh data from the OTOS sensor. Also polls the
-    /// calibration scalars and re-programs the chip if they were changed
+    /// calibration scalars and offsets, and re-programs the chip if they were changed
     /// by the parameter handler since the last cycle.
     /// @return 0 on success, negative on error
     int update() override;
 
   private:
-    /// @brief Push the current calibration scalars to the sensor chip if
-    /// either parameter was changed since the last poll.
-    void poll_scalar_changes();
+    /// @brief Push the current calibration scalars and offsets to the sensor
+    /// chip if any of them was changed since the last poll.
+    void poll_calibration_changes();
+
+    /// @brief Program the mounting offset on the chip and mark it as handled.
+    void apply_offset();
 
     cogip::otos::OTOS& otos_;
     const Parameters params_;

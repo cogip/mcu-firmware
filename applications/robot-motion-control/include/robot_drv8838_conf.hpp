@@ -154,6 +154,6 @@ constexpr float default_otos_angular_scalar = 1.0f;
 
 // OTOS mounting offset relative to robot center, the wheel axis middle (mm, degrees),
 // X forward: the sensor is centered on the wheel axis
-constexpr float otos_offset_x_mm = 0.0f;
-constexpr float otos_offset_y_mm = 0.0f;
-constexpr float otos_offset_h_deg = 0.0f;
+constexpr float default_otos_offset_x_mm = 0.0f;
+constexpr float default_otos_offset_y_mm = 0.0f;
+constexpr float default_otos_offset_h_deg = 0.0f;

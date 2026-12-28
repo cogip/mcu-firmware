@@ -35,7 +35,7 @@ int LocalizationOTOS::init()
     params_.linear_scalar.clear_changed();
     params_.angular_scalar.clear_changed();
 
-    otos_.set_offset(params_.offset_x_mm, params_.offset_y_mm, params_.offset_h_deg);
+    apply_offset();
     return otos_.calibrate_imu();
 }
 
@@ -44,7 +44,16 @@ void LocalizationOTOS::reset()
     // OTOS tracks absolute position, no counters to reset
 }
 
-void LocalizationOTOS::poll_scalar_changes()
+void LocalizationOTOS::apply_offset()
+{
+    otos_.set_offset(params_.offset_x_mm.get(), params_.offset_y_mm.get(),
+                     params_.offset_h_deg.get());
+    params_.offset_x_mm.clear_changed();
+    params_.offset_y_mm.clear_changed();
+    params_.offset_h_deg.clear_changed();
+}
+
+void LocalizationOTOS::poll_calibration_changes()
 {
     if (params_.linear_scalar.has_changed()) {
         otos_.set_linear_scalar(params_.linear_scalar.get());
@@ -53,6 +62,10 @@ void LocalizationOTOS::poll_scalar_changes()
     if (params_.angular_scalar.has_changed()) {
         otos_.set_angular_scalar(params_.angular_scalar.get());
         params_.angular_scalar.clear_changed();
+    }
+    if (params_.offset_x_mm.has_changed() || params_.offset_y_mm.has_changed() ||
+        params_.offset_h_deg.has_changed()) {
+        apply_offset();
     }
 }
 
@@ -82,9 +95,9 @@ const cogip::cogip_defs::Polar& LocalizationOTOS::delta_polar_pose()
 
 int LocalizationOTOS::update()
 {
-    // Check whether the host updated the calibration scalars since the
-    // last cycle and re-program the chip if needed.
-    poll_scalar_changes();
+    // Check whether the host updated the calibration since the last cycle
+    // and re-program the chip if needed.
+    poll_calibration_changes();
 
     int ret = otos_.update();
     if (ret < 0) {
