@@ -50,6 +50,9 @@ void pf_start_motion_control(void);
 /// Reset all motion control components
 void pf_motion_control_reset_controllers(void);
 
+/// @brief Restart the localization sensor tracking and calibration, the robot standing still
+void pf_motion_control_recalibrate_localization(void);
+
 /// Make motion control engine thread loop disabled
 void pf_disable_motion_control();
 

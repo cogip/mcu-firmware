@@ -13,6 +13,7 @@
 
 #include "KeyHash.hpp"
 #include "localization/LocalizationOTOS.hpp"
+#include "log.h"
 #include "telemetry/Telemetry.hpp"
 #include "trigonometry.h"
 
@@ -77,7 +78,10 @@ void LocalizationOTOS::set_pose(float x, float y, float O)
     pose_.set_y(y);
     pose_.set_O(O);
     prev_pose_ = pose_;
-    otos_.set_position(x, y, O);
+    // While recalibrating the chip position is written back once done
+    if (!recalibrating_) {
+        otos_.set_position(x, y, O);
+    }
 }
 
 void LocalizationOTOS::set_pose(const cogip::cogip_defs::Pose& pose)
@@ -100,6 +104,36 @@ int LocalizationOTOS::update()
     // Check whether the host updated the calibration since the last cycle
     // and re-program the chip if needed.
     poll_calibration_changes();
+
+    // Run in this thread so the chip is not read while its tracking restarts
+    if (recalibration_requested_) {
+        recalibration_requested_ = false;
+        otos_.start_imu_calibration();
+        recalibrating_ = true;
+        recalibration_cycles_ = 0;
+        LOG_INFO("OTOS: IMU calibration started\n");
+    }
+    if (recalibrating_) {
+        polar_.set_distance(0.0f);
+        polar_.set_angle(0.0f);
+        // About 0.6 s expected, give up waiting after 2 s
+        constexpr uint32_t max_recalibration_cycles = 100;
+        const bool done = otos_.imu_calibration_done();
+        if (!done && ++recalibration_cycles_ < max_recalibration_cycles) {
+            return 0;
+        }
+        if (!done) {
+            LOG_ERROR("OTOS: IMU calibration timeout\n");
+        }
+        recalibrating_ = false;
+        // Restart the tracking filters only once the new IMU bias is known
+        otos_.reset_tracking();
+        otos_.set_position(pose_.x(), pose_.y(), pose_.O());
+        prev_pose_ = pose_;
+        first_update_ = true;
+        LOG_INFO("OTOS: recalibrated\n");
+        return 0;
+    }
 
     int ret = otos_.update();
     if (ret < 0) {

@@ -581,6 +581,11 @@ void pf_start_motion_control(void)
     pf_motion_control_platform_engine.start_thread();
 }
 
+void pf_motion_control_recalibrate_localization(void)
+{
+    robot_localization.recalibrate();
+}
+
 void pf_motion_control_reset_controllers(void)
 {
     // Log pose before reset

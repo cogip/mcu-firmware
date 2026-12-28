@@ -150,6 +150,22 @@ int OTOS::calibrate_imu(uint8_t num_samples)
     return -1;
 }
 
+int OTOS::start_imu_calibration(uint8_t num_samples)
+{
+    return write_reg(REG_IMU_CALIB, num_samples);
+}
+
+bool OTOS::imu_calibration_done()
+{
+    uint8_t status = 1;
+    return read_reg(REG_IMU_CALIB, &status) >= 0 && status == 0;
+}
+
+int OTOS::reset_tracking()
+{
+    return write_reg(REG_RESET, 0x01);
+}
+
 int OTOS::read_regs(uint8_t reg, uint8_t* buf, size_t len)
 {
     i2c_acquire(i2c_dev_);

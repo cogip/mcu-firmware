@@ -63,6 +63,9 @@ class LocalizationInterface
 
     /// @brief Send localization-specific telemetry data (optional)
     virtual void send_telemetry() {};
+
+    /// @brief Ask the sensor to restart its tracking and recalibrate, the robot being still
+    virtual void recalibrate() {}
 };
 
 } // namespace localization

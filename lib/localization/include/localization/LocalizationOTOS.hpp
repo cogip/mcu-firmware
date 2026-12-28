@@ -87,6 +87,13 @@ class LocalizationOTOS : public LocalizationInterface
     /// @return 0 on success, negative on error
     int update() override;
 
+    /// @brief Restart the chip tracking and recalibrate its IMU at the next update, keeping
+    /// the pose. The robot must stay still for about 0.6 s.
+    void recalibrate() override
+    {
+        recalibration_requested_ = true;
+    }
+
   private:
     /// @brief Push the current calibration scalars and offsets to the sensor
     /// chip if any of them was changed since the last poll.
@@ -101,6 +108,9 @@ class LocalizationOTOS : public LocalizationInterface
     cogip::cogip_defs::Pose prev_pose_;
     cogip::cogip_defs::Polar polar_;
     bool first_update_;
+    volatile bool recalibration_requested_ = false;
+    bool recalibrating_ = false;
+    uint32_t recalibration_cycles_ = 0;
     float fused_linear_mm_per_s_ = 0.0f;
     float fused_angular_deg_per_s_ = 0.0f;
     float prev_chip_linear_mm_per_s_ = 0.0f;
