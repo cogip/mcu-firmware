@@ -166,6 +166,17 @@ int OTOS::reset_tracking()
     return write_reg(REG_RESET, 0x01);
 }
 
+int OTOS::set_accelerometer_fusion(bool enabled)
+{
+    uint8_t config = 0;
+    int ret = read_reg(REG_SIGNAL_PROCESS, &config);
+    if (ret < 0) {
+        return ret;
+    }
+    config = enabled ? (config | SIGNAL_PROCESS_EN_ACC) : (config & ~SIGNAL_PROCESS_EN_ACC);
+    return write_reg(REG_SIGNAL_PROCESS, config);
+}
+
 int OTOS::read_regs(uint8_t reg, uint8_t* buf, size_t len)
 {
     i2c_acquire(i2c_dev_);

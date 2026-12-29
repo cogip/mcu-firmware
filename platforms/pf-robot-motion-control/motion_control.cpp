@@ -39,7 +39,8 @@
 #include "otos/OTOS.hpp"
 static cogip::localization::LocalizationOTOS::Parameters
     otos_params(otos_linear_scalar, otos_angular_scalar, otos_offset_x_mm, otos_offset_y_mm,
-                otos_offset_h_deg, otos_velocity_fusion_tau_ms, motion_control_thread_period_ms);
+                otos_offset_h_deg, otos_velocity_fusion_tau_ms, otos_accelerometer_fusion,
+                motion_control_thread_period_ms);
 static cogip::otos::OTOS otos_sensor(I2C_DEV(0), otos_i2c_addr);
 static cogip::localization::LocalizationOTOS robot_localization(otos_sensor, otos_params);
 #else

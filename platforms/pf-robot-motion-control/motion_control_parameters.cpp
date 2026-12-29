@@ -47,6 +47,7 @@ static const ParameterHandlerType::Registry registry = {
     {OTOS_OFFSET_Y_KEY, otos_offset_y_mm},
     {OTOS_OFFSET_H_KEY, otos_offset_h_deg},
     {OTOS_VELOCITY_FUSION_TAU_KEY, otos_velocity_fusion_tau_ms},
+    {OTOS_ACCELEROMETER_FUSION_KEY, otos_accelerometer_fusion},
 #endif
     /// QuadPID chain PID parameters
     // Linear pose PID

@@ -160,3 +160,5 @@ constexpr float default_otos_offset_h_deg = 0.0f;
 // Speed fusion time constant (ms) between the pose difference and the chip velocity,
 // 0 for the pose difference only
 constexpr float default_otos_velocity_fusion_tau_ms = 0;
+// 1 feeds the OTOS accelerometer to its tracking filters (chip default), 0 leaves it out
+constexpr float default_otos_accelerometer_fusion = 1;

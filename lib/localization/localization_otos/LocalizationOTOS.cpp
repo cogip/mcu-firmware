@@ -37,6 +37,8 @@ int LocalizationOTOS::init()
     otos_.set_angular_scalar(params_.angular_scalar.get());
     params_.linear_scalar.clear_changed();
     params_.angular_scalar.clear_changed();
+    otos_.set_accelerometer_fusion(params_.accelerometer_fusion.get() != 0.0f);
+    params_.accelerometer_fusion.clear_changed();
 
     apply_offset();
     return otos_.calibrate_imu();
@@ -65,6 +67,10 @@ void LocalizationOTOS::poll_calibration_changes()
     if (params_.angular_scalar.has_changed()) {
         otos_.set_angular_scalar(params_.angular_scalar.get());
         params_.angular_scalar.clear_changed();
+    }
+    if (params_.accelerometer_fusion.has_changed()) {
+        otos_.set_accelerometer_fusion(params_.accelerometer_fusion.get() != 0.0f);
+        params_.accelerometer_fusion.clear_changed();
     }
     if (params_.offset_x_mm.has_changed() || params_.offset_y_mm.has_changed() ||
         params_.offset_h_deg.has_changed()) {
@@ -188,6 +194,11 @@ int LocalizationOTOS::update()
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_angular_speed"), velocity.h);
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_velocity_x"), velocity.x);
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_velocity_y"), velocity.y);
+    // Compared to the wheel acceleration, it shows the gravity seen by a pitching chip
+    const auto& acceleration = otos_.acceleration();
+    telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_linear_acceleration"),
+                                      acceleration.x * cos(heading_now_rad) +
+                                          acceleration.y * sin(heading_now_rad));
     const float period_s = params_.period_ms / 1000.0f;
     const float pose_linear_mm_per_s = delta_linear / period_s;
     const float pose_angular_deg_per_s = delta_angular / period_s;

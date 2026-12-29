@@ -43,6 +43,14 @@ constexpr uint8_t REG_VEL_STDDEV_XL = 0x38;
 constexpr uint8_t REG_ACC_STDDEV_XL = 0x3E;
 /// @}
 
+/// @name Signal process register bits
+/// @{
+constexpr uint8_t SIGNAL_PROCESS_EN_LUT = 0x01; ///< Optical sensor lookup table calibration
+constexpr uint8_t SIGNAL_PROCESS_EN_ACC = 0x02; ///< Accelerometer fed to the Kalman filters
+constexpr uint8_t SIGNAL_PROCESS_EN_ROT = 0x04; ///< Data rotated by the heading
+constexpr uint8_t SIGNAL_PROCESS_EN_VAR = 0x08; ///< Real sensor variance in the Kalman filters
+/// @}
+
 /// @name Conversion factors
 /// Position: int16, range +-10m, LSB = 10.0/32768 meters
 /// Heading:  int16, range +-pi rad, LSB = pi/32768 radians

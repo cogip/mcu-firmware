@@ -39,10 +39,12 @@ class LocalizationOTOS : public LocalizationInterface
                    const cogip::parameter::ParameterInterface<float>& offset_y_mm_,
                    const cogip::parameter::ParameterInterface<float>& offset_h_deg_,
                    const cogip::parameter::ParameterInterface<float>& velocity_fusion_tau_ms_,
+                   const cogip::parameter::ParameterInterface<float>& accelerometer_fusion_,
                    float period_ms_)
             : linear_scalar(linear_scalar_), angular_scalar(angular_scalar_),
               offset_x_mm(offset_x_mm_), offset_y_mm(offset_y_mm_), offset_h_deg(offset_h_deg_),
-              velocity_fusion_tau_ms(velocity_fusion_tau_ms_), period_ms(period_ms_)
+              velocity_fusion_tau_ms(velocity_fusion_tau_ms_),
+              accelerometer_fusion(accelerometer_fusion_), period_ms(period_ms_)
         {
         }
 
@@ -54,6 +56,8 @@ class LocalizationOTOS : public LocalizationInterface
         /// Time constant of the speed fusion: below it the speeds follow the pose difference,
         /// above it the chip velocity. 0 uses the pose difference only.
         const cogip::parameter::ParameterInterface<float>& velocity_fusion_tau_ms;
+        /// Non-zero feeds the chip accelerometer to its tracking filters
+        const cogip::parameter::ParameterInterface<float>& accelerometer_fusion;
         float period_ms;
     };
 
