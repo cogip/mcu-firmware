@@ -58,6 +58,8 @@ int LocalizationDifferential::update()
                      parameters_.left_wheel_diameter_mm.get() * parameters_.left_polarity.get();
     const float dR = right_encoder_.get_angle_and_reset() *
                      parameters_.right_wheel_diameter_mm.get() * parameters_.right_polarity.get();
+    left_mm_ = dL;
+    right_mm_ = dR;
 
     // Compute linear delta for robot in mm
     const float delta_linear_pose = (dL + dR) / 2;

@@ -66,6 +66,15 @@ class LocalizationInterface
 
     /// @brief Ask the sensor to restart its tracking and recalibrate, the robot being still
     virtual void recalibrate() {}
+
+    /// @brief Distance each wheel traveled at the last update (mm), for wheel speed loops
+    /// @return false if the localization does not measure the wheels
+    virtual bool wheel_deltas(float& left_mm, float& right_mm) const
+    {
+        static_cast<void>(left_mm);
+        static_cast<void>(right_mm);
+        return false;
+    }
 };
 
 } // namespace localization

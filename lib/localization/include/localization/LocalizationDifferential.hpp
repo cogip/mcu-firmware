@@ -81,6 +81,13 @@ class LocalizationDifferential : public LocalizationInterface
     /// @brief Send encoder telemetry data
     void send_telemetry() override;
 
+    bool wheel_deltas(float& left_mm, float& right_mm) const override
+    {
+        left_mm = left_mm_;
+        right_mm = right_mm_;
+        return true;
+    }
+
   private:
     const LocalizationDifferentialParameters& parameters_;
 
@@ -89,6 +96,8 @@ class LocalizationDifferential : public LocalizationInterface
 
     cogip::cogip_defs::Pose pose_;
     cogip::cogip_defs::Polar polar_;
+    float left_mm_ = 0.0f;
+    float right_mm_ = 0.0f;
 };
 
 } // namespace localization

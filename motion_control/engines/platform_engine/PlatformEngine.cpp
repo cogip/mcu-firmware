@@ -45,6 +45,14 @@ void PlatformEngine::prepare_inputs()
     io_.set("linear_current_speed", localization_.delta_polar_pose().distance());
     io_.set("angular_current_speed", localization_.delta_polar_pose().angle());
 
+    // Wheel speeds, when the localization measures the wheels
+    float left_wheel_mm = 0.0f;
+    float right_wheel_mm = 0.0f;
+    if (localization_.wheel_deltas(left_wheel_mm, right_wheel_mm)) {
+        io_.set("left_wheel_current_speed", left_wheel_mm);
+        io_.set("right_wheel_current_speed", right_wheel_mm);
+    }
+
     // Target speed
     io_.set("linear_target_speed", target_speed_.distance());
     io_.set("angular_target_speed", target_speed_.angle());
