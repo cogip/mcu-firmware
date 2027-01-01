@@ -1,0 +1,3 @@
+USEMODULE += gcoap
+
+USEPKG += embedded-proto

@@ -1,0 +1,11 @@
+USEMODULE_INCLUDES_coappb := $(LAST_MAKEFILEDIR)/include
+USEMODULE_INCLUDES += $(USEMODULE_INCLUDES_coappb)
+
+# The server is started by Server::start(), once every listener is registered
+CFLAGS += -DCONFIG_GCOAP_NO_AUTO_INIT=1
+# One 1024 bytes block plus CoAP header and options, gcoap defaults to 128
+CFLAGS += -DCONFIG_GCOAP_PDU_BUF_SIZE=1152
+# Largest block of a response sent by blocks, nanocoap defaults to 64
+CFLAGS += -DCONFIG_NANOCOAP_BLOCK_SIZE_MAX=COAP_BLOCKSIZE_1024
+# Block size used when the client does not ask for one, nanocoap defaults to 64
+CFLAGS += -DCONFIG_NANOCOAP_BLOCKSIZE_DEFAULT=COAP_BLOCKSIZE_1024
