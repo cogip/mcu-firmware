@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mathis=20L=C3=A9crivain?= <lecrivain.mathis@gmail.com>
+Date: Fri, 1 Jan 2027 18:00:00 +0100
+Subject: [PATCH] treewide: make CoAP headers usable from C++
+
+C converts implicitly an integer to an enumeration and a pointer to void
+to any other pointer type, C++ does not. Including net/nanocoap.h or
+net/gcoap.h from a C++ file therefore fails on Cortex-M with "invalid
+conversion" errors, that -fpermissive does not silence under -Werror.
+
+Make these conversions explicit. The generated code is unchanged.
+---
+ cpu/cortexm_common/include/atomic_utils_arch.h | 8 ++++----
+ sys/include/net/coap.h                         | 2 +-
+ sys/include/net/nanocoap.h                     | 2 +-
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/cpu/cortexm_common/include/atomic_utils_arch.h b/cpu/cortexm_common/include/atomic_utils_arch.h
+--- a/cpu/cortexm_common/include/atomic_utils_arch.h
++++ b/cpu/cortexm_common/include/atomic_utils_arch.h
+@@ -102,25 +102,25 @@ static inline bool _is_addr_valid_for_bitbanding(volatile void *_addr)
+ static inline atomic_bit_u8_t atomic_bit_u8(volatile uint8_t *dest, uint8_t bit)
+ {
+     assert(_is_addr_valid_for_bitbanding(dest));
+-    return bitband_addr(dest, bit);
++    return (atomic_bit_u8_t)bitband_addr(dest, bit);
+ }
+ 
+ static inline atomic_bit_u16_t atomic_bit_u16(volatile uint16_t *dest, uint8_t bit)
+ {
+     assert(_is_addr_valid_for_bitbanding(dest));
+-    return bitband_addr(dest, bit);
++    return (atomic_bit_u16_t)bitband_addr(dest, bit);
+ }
+ 
+ static inline atomic_bit_u32_t atomic_bit_u32(volatile uint32_t *dest, uint8_t bit)
+ {
+     assert(_is_addr_valid_for_bitbanding(dest));
+-    return bitband_addr(dest, bit);
++    return (atomic_bit_u32_t)bitband_addr(dest, bit);
+ }
+ 
+ static inline atomic_bit_u64_t atomic_bit_u64(volatile uint64_t *dest, uint8_t bit)
+ {
+     assert(_is_addr_valid_for_bitbanding(dest));
+-    return bitband_addr(dest, bit);
++    return (atomic_bit_u64_t)bitband_addr(dest, bit);
+ }
+ 
+ static inline void atomic_set_bit_u8(atomic_bit_u8_t bit)
+diff --git a/sys/include/net/coap.h b/sys/include/net/coap.h
+--- a/sys/include/net/coap.h
++++ b/sys/include/net/coap.h
+@@ -700,7 +700,7 @@ static inline coap_blksize_t coap_size2szx(unsigned size)
+         return COAP_BLOCKSIZE_1024;
+     }
+ 
+-    return bitarithm_msb(size >> 4);
++    return (coap_blksize_t)bitarithm_msb(size >> 4);
+ }
+ 
+ #ifdef __cplusplus
+diff --git a/sys/include/net/nanocoap.h b/sys/include/net/nanocoap.h
+--- a/sys/include/net/nanocoap.h
++++ b/sys/include/net/nanocoap.h
+@@ -583,7 +583,7 @@ static inline unsigned coap_get_code_decimal(const coap_pkt_t *pkt)
+  */
+ static inline coap_method_t coap_get_method(const coap_pkt_t *pkt)
+ {
+-    return coap_get_code_raw(pkt);
++    return (coap_method_t)coap_get_code_raw(pkt);
+ }
+ 
+ /**
+-- 
+2.39.0
+
