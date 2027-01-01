@@ -122,7 +122,11 @@ ifeq (,$(findstring -DISR_STACKSIZE=,$(CFLAGS)))
 endif
 
 # Main thread stack size
-CFLAGS += -DTHREAD_STACKSIZE_MAIN=8192
+# On native, keep the RIOT default: a thread runs on a host stack, which the
+# host libc refuses below PTHREAD_STACK_MIN (16384 bytes on x86-64)
+ifneq ($(CPU),native)
+	CFLAGS += -DTHREAD_STACKSIZE_MAIN=8192
+endif
 
 # As RIOT Makefile.include is included, RAMSIZE can be computed for not native architectures
 ifneq ($(CPU),native)
