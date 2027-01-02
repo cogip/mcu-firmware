@@ -14,6 +14,7 @@
 #include "log.h"
 #include "ztimer.h"
 
+#include <cmath>
 #include <cstring>
 
 #define ENABLE_DEBUG 0
@@ -91,14 +92,14 @@ int OTOS::update()
 
 int OTOS::set_linear_scalar(float scalar)
 {
-    // Scalar stored as int8: (scalar - 1.0) * 1000, range 0.872-1.127
-    auto raw = static_cast<int8_t>((scalar - 1.0f) * 1000.0f + 0.5f);
+    // Scalar stored as int8: (scalar - 1.0) * 1000, range 0.872-1.127, nearest step both ways
+    auto raw = static_cast<int8_t>(std::lround((scalar - 1.0f) * 1000.0f));
     return write_reg(REG_SCALAR_LINEAR, static_cast<uint8_t>(raw));
 }
 
 int OTOS::set_angular_scalar(float scalar)
 {
-    auto raw = static_cast<int8_t>((scalar - 1.0f) * 1000.0f + 0.5f);
+    auto raw = static_cast<int8_t>(std::lround((scalar - 1.0f) * 1000.0f));
     return write_reg(REG_SCALAR_ANGULAR, static_cast<uint8_t>(raw));
 }
 
