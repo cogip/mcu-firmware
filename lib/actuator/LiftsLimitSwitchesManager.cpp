@@ -19,9 +19,8 @@ LiftsLimitSwitchesManager& LiftsLimitSwitchesManager::instance()
 void LiftsLimitSwitchesManager::init()
 {
     // Create the thread to handle GPIO events
-    event_thread_pid_ =
-        thread_create(event_stack_, sizeof(event_stack_), THREAD_PRIORITY_MAIN - 1,
-                      THREAD_CREATE_STACKTEST, event_thread_entry, nullptr, "gpio_evt");
+    event_thread_pid_ = thread_create(event_stack_, sizeof(event_stack_), THREAD_PRIORITY_MAIN - 1,
+                                      0, event_thread_entry, nullptr, "gpio_evt");
 
     LOG_INFO("Motor limit switches manager started\n");
 }

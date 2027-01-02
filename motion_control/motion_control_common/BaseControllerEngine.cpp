@@ -98,8 +98,8 @@ void BaseControllerEngine::thread_loop()
 
 void BaseControllerEngine::start_thread()
 {
-    thread_create(engine_thread_stack_, sizeof(engine_thread_stack_), CONTROLLER_PRIO,
-                  THREAD_CREATE_STACKTEST, _start_thread, this, "Controller thread");
+    thread_create(engine_thread_stack_, sizeof(engine_thread_stack_), CONTROLLER_PRIO, 0,
+                  _start_thread, this, "Controller thread");
 }
 
 } // namespace motion_control

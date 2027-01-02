@@ -195,7 +195,7 @@ void pf_init_tasks()
 {
     // Start heartbeat thread
     thread_create(heartbeat_thread_stack, sizeof(heartbeat_thread_stack), THREAD_PRIORITY_MAIN - 1,
-                  THREAD_CREATE_STACKTEST, _heartbeat_thread, nullptr, "Heartbeat thread");
+                  0, _heartbeat_thread, nullptr, "Heartbeat thread");
 
     // Start CAN reader
     canpb.start_reader();
