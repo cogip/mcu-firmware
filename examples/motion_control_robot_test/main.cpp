@@ -17,8 +17,8 @@
 #include "encoder/EncoderQDEC.hpp"
 #include "localization/LocalizationDifferential.hpp"
 #include "motion_control_common/Controller.hpp"
+#include "motor/Motor.hpp"
 #include "motor/MotorDriverDRV8873.hpp"
-#include "motor/MotorRIOT.hpp"
 #include "parameter/Parameter.hpp"
 #include "path/Path.hpp"
 #include "pid/PID.hpp"
@@ -89,8 +89,8 @@ static const motor_driver_params_t motion_motors_params = {
 static cogip::motor::MotorDriverDRV8873 motor_driver(motion_motors_params);
 
 /// Motors
-static cogip::motor::MotorRIOT left_motor(motor_driver, 0);
-static cogip::motor::MotorRIOT right_motor(motor_driver, 1);
+static cogip::motor::Motor left_motor(motor_driver, 0);
+static cogip::motor::Motor right_motor(motor_driver, 1);
 
 static cogip::drive_controller::DifferentialDriveControllerParameters
     drive_controller_params(50.00, 50.00, 100.0, 1.0, 1.0, 0.0, 100.0, 20);

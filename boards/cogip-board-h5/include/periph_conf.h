@@ -90,6 +90,32 @@ static const uart_conf_t uart_config[] = {
 /** @} */
 
 /**
+ * @name    I2C configuration
+ *
+ * Connector I2C pair: PB10 = I2C2_SCL, PB3 = I2C2_SDA (AF4), clocked by HSI (64 MHz).
+ * @{
+ */
+static const i2c_conf_t i2c_config[] = {
+    {
+        .dev = I2C2,
+        .speed = I2C_SPEED_FAST,
+        .scl_pin = GPIO_PIN(PORT_B, 10),
+        .sda_pin = GPIO_PIN(PORT_B, 3),
+        .scl_af = GPIO_AF4,
+        .sda_af = GPIO_AF4,
+        .bus = APB1,
+        .rcc_mask = RCC_APB1LENR_I2C2EN,
+        .rcc_sw_mask = RCC_CCIPR4_I2C2SEL_1,
+        .irqn = I2C2_EV_IRQn,
+    },
+};
+
+#define I2C_0_ISR isr_i2c2_ev
+
+#define I2C_NUMOF ARRAY_SIZE(i2c_config)
+/** @} */
+
+/**
  * @name    PWM configuration
  *
  * Motion motor PWM on TIM1: PA8 = CH1 (left), PA9 = CH2 (right).
@@ -103,6 +129,19 @@ static const pwm_conf_t pwm_config[] = {
             {
                 {.pin = GPIO_PIN(PORT_A, 8), .cc_chan = 0}, /* left motor PWM  */
                 {.pin = GPIO_PIN(PORT_A, 9), .cc_chan = 1}, /* right motor PWM */
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
+            },
+        .af = GPIO_AF1,
+        .bus = APB2,
+    },
+    {
+        .dev = TIM17,
+        .rcc_mask = RCC_APB2ENR_TIM17EN,
+        .chan =
+            {
+                {.pin = GPIO_PIN(PORT_C, 2), .cc_chan = 0},
+                {.pin = GPIO_UNDEF, .cc_chan = 0},
                 {.pin = GPIO_UNDEF, .cc_chan = 0},
                 {.pin = GPIO_UNDEF, .cc_chan = 0},
             },

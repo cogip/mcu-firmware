@@ -13,8 +13,8 @@
 #include "anti_blocking_controller/AntiBlockingControllerParameters.hpp"
 #include "deceleration_filter/DecelerationFilterParameters.hpp"
 #include "encoder/EncoderQDEC.hpp"
+#include "motor/Motor.hpp"
 #include "motor/MotorDriverDRV8873.hpp"
-#include "motor/MotorRIOT.hpp"
 #include "odometer/OdometerEncoder.hpp"
 #include "parameter/Parameter.hpp"
 #include "pf_positional_actuators.hpp"
@@ -226,7 +226,7 @@ enum { MOTOR_LIFT_ID = 0 };
 static cogip::motor::MotorDriverDRV8873 lifts_motor_driver(actuators_motors_params);
 
 /// @brief Motors
-static cogip::motor::MotorRIOT lift_motor(lifts_motor_driver, MOTOR_LIFT_ID);
+static cogip::motor::Motor lift_motor(lifts_motor_driver, MOTOR_LIFT_ID);
 
 /// @brief Lift motor encoder
 static cogip::encoder::EncoderQDEC

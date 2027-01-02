@@ -8,7 +8,7 @@ class MotorInterface
 {
   public:
     /// @brief Virtual destructor
-    ~MotorInterface() {}
+    virtual ~MotorInterface() = default;
 
     /// @brief Init the motor
     /// @return 0 on success, negative on error
