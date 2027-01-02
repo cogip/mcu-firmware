@@ -13,8 +13,8 @@
 #include "motion_control.hpp"
 #include "motion_control_common/MetaController.hpp"
 #include "motion_motors_params.hpp"
+#include "motor/Motor.hpp"
 #include "motor/MotorDriverDRV8873.hpp"
-#include "motor/MotorRIOT.hpp"
 #include "path/Path.hpp"
 #include "path/Pose.hpp"
 #include "platform.hpp"
@@ -83,8 +83,8 @@ static cogip::cogip_defs::Polar target_speed;
 static cogip::motor::MotorDriverDRV8873 motor_driver(motion_motors_params);
 
 /// Motors
-static cogip::motor::MotorRIOT left_motor(motor_driver, MOTOR_LEFT);
-static cogip::motor::MotorRIOT right_motor(motor_driver, MOTOR_RIGHT);
+static cogip::motor::Motor left_motor(motor_driver, MOTOR_LEFT);
+static cogip::motor::Motor right_motor(motor_driver, MOTOR_RIGHT);
 
 static cogip::drive_controller::DifferentialDriveControllerParameters
     drive_controller_params(motor_wheels_diameter_mm, motor_wheels_diameter_mm,

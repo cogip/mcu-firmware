@@ -7,10 +7,10 @@ namespace cogip {
 
 namespace motor {
 
-class MotorRIOT : public MotorInterface
+class Motor : public MotorInterface
 {
   public:
-    MotorRIOT(MotorDriverInterface& driver, int id) : driver_(driver), id_(id) {}
+    Motor(MotorDriverInterface& driver, int id) : driver_(driver), id_(id) {}
 
     /// @brief Init the motor and its driver
     /// @return 0 on success, negative on error
