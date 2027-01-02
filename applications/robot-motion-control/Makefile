@@ -28,11 +28,6 @@ ifeq (,$(wildcard $(CURDIR)/motors_$(MOTOR_SHIELD).cpp))
 endif
 SRCXXEXCLUDE += $(filter-out motors_$(MOTOR_SHIELD).cpp,$(notdir $(wildcard $(CURDIR)/motors_*.cpp)))
 
-# DRV8838 shield: OTOS on the J5 I2C (soft_i2c)
-ifeq (drv8838,$(MOTOR_SHIELD))
-  CFLAGS += -DSOFT_I2C_PARAM_SCL="GPIO_PIN(PORT_B,10)" -DSOFT_I2C_PARAM_SDA="GPIO_PIN(PORT_B,3)"
-endif
-
 # LOCALIZATION=encoder for bench tests with the wheels off the ground
 ifeq (,$(filter otos encoder,$(LOCALIZATION)))
   $(error LOCALIZATION must be otos or encoder, not "$(LOCALIZATION)")
