@@ -34,17 +34,8 @@
 // robot2_conf.hpp defines ROBOT_HAS_OTOS; every other robot falls back
 // to encoder-based LocalizationDifferential. Kept at file scope so the
 // nested namespace resolution stays clean in the per-robot headers.
-#ifdef ROBOT_HAS_OTOS
-#include "localization/LocalizationOTOS.hpp"
-#include "otos/OTOS.hpp"
-static cogip::localization::LocalizationOTOS::Parameters
-    otos_params(otos_linear_scalar, otos_angular_scalar, otos_offset_x_mm, otos_offset_y_mm,
-                otos_offset_h_deg);
-static cogip::otos::OTOS otos_sensor(I2C_DEV(0), otos_i2c_addr);
-static cogip::localization::LocalizationOTOS robot_localization(otos_sensor, otos_params);
-#else
 #include "encoder/EncoderQDEC.hpp"
-#include "localization/LocalizationDifferential.hpp"
+#include "localization/LocalizationDifferentialParameters.hpp"
 static cogip::encoder::EncoderQDEC left_encoder(MOTOR_LEFT, COGIP_BOARD_ENCODER_MODE,
                                                 encoder_wheels_resolution_pulses.get());
 static cogip::encoder::EncoderQDEC right_encoder(MOTOR_RIGHT, COGIP_BOARD_ENCODER_MODE,
@@ -52,6 +43,23 @@ static cogip::encoder::EncoderQDEC right_encoder(MOTOR_RIGHT, COGIP_BOARD_ENCODE
 static cogip::localization::LocalizationDifferentialParameters
     localization_params(left_encoder_wheels_diameter_mm, right_encoder_wheels_diameter_mm,
                         encoder_wheels_distance_mm, qdec_left_polarity, qdec_right_polarity);
+#ifdef ROBOT_HAS_OTOS
+#include "localization/LocalizationOTOS.hpp"
+#include "localization/LocalizationWheelMonitor.hpp"
+#include "otos/OTOS.hpp"
+static cogip::localization::LocalizationOTOS::Parameters
+    otos_params(otos_linear_scalar, otos_angular_scalar, otos_offset_x_mm, otos_offset_y_mm,
+                otos_offset_h_deg, otos_velocity_fusion_tau_ms, otos_accelerometer_fusion,
+                otos_forward_linear_scale, otos_backward_linear_scale,
+                motion_control_thread_period_ms);
+static cogip::otos::OTOS otos_sensor(I2C_DEV(0), otos_i2c_addr);
+static cogip::localization::LocalizationOTOS otos_localization(otos_sensor, otos_params);
+// The encoders only report each wheel speed, the OTOS gives the pose
+static cogip::localization::LocalizationWheelMonitor
+    robot_localization(otos_localization, localization_params, left_encoder, right_encoder,
+                       motion_control_thread_period_ms);
+#else
+#include "localization/LocalizationDifferential.hpp"
 static cogip::localization::LocalizationDifferential
     robot_localization(localization_params, left_encoder, right_encoder);
 #endif
@@ -579,6 +587,11 @@ void pf_start_motion_control(void)
 {
     // Start engine thread
     pf_motion_control_platform_engine.start_thread();
+}
+
+void pf_motion_control_recalibrate_localization(void)
+{
+    robot_localization.recalibrate();
 }
 
 void pf_motion_control_reset_controllers(void)

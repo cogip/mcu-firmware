@@ -133,6 +133,8 @@ static void _handle_game_reset([[maybe_unused]] cogip::canpb::ReadBuffer& buffer
     cogip::pf::motion_control::pf_disable_motion_control();
 
     cogip::pf::motion_control::pf_motion_control_reset_controllers();
+    // The robot stands still at a game reset: restart the drifting sensor tracking
+    cogip::pf::motion_control::pf_motion_control_recalibrate_localization();
 }
 
 /// End game message handler

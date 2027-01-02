@@ -84,6 +84,18 @@ class OTOS
     /// @return 0 on success, negative on error
     int calibrate_imu(uint8_t num_samples = 255);
 
+    /// @brief Start an IMU calibration without waiting for it
+    int start_imu_calibration(uint8_t num_samples = 255);
+
+    /// @brief Whether the last IMU calibration is complete, false on read error
+    bool imu_calibration_done();
+
+    /// @brief Restart the tracking filters, the position goes back to the origin
+    int reset_tracking();
+
+    /// @brief Feed or not the accelerometer to the tracking filters
+    int set_accelerometer_fusion(bool enabled);
+
   private:
     i2c_t i2c_dev_;
     uint8_t i2c_addr_;

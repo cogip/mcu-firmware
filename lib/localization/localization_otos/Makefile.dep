@@ -1,3 +1,5 @@
 USEMODULE += otos
 USEMODULE += localization
 USEMODULE += parameter
+USEMODULE += telemetry
+USEMODULE += utils

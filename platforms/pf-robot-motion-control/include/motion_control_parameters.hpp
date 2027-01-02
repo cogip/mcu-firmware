@@ -41,6 +41,13 @@ constexpr uint32_t ENCODER_WHEELS_RESOLUTION_KEY = "encoder_wheels_resolution_pu
 // not own.
 constexpr uint32_t OTOS_LINEAR_SCALAR_KEY = "otos_linear_scalar"_key_hash;
 constexpr uint32_t OTOS_ANGULAR_SCALAR_KEY = "otos_angular_scalar"_key_hash;
+constexpr uint32_t OTOS_OFFSET_X_KEY = "otos_offset_x_mm"_key_hash;
+constexpr uint32_t OTOS_OFFSET_Y_KEY = "otos_offset_y_mm"_key_hash;
+constexpr uint32_t OTOS_OFFSET_H_KEY = "otos_offset_h_deg"_key_hash;
+constexpr uint32_t OTOS_VELOCITY_FUSION_TAU_KEY = "otos_velocity_fusion_tau_ms"_key_hash;
+constexpr uint32_t OTOS_ACCELEROMETER_FUSION_KEY = "otos_accelerometer_fusion"_key_hash;
+constexpr uint32_t OTOS_FORWARD_LINEAR_SCALE_KEY = "otos_forward_linear_scale"_key_hash;
+constexpr uint32_t OTOS_BACKWARD_LINEAR_SCALE_KEY = "otos_backward_linear_scale"_key_hash;
 #endif
 
 // Linear pose PID
@@ -179,6 +186,14 @@ inline cogip::parameter::Parameter<float, cogip::parameter::ReadOnly> encoder_wh
 #ifdef ROBOT_HAS_OTOS
 inline cogip::parameter::Parameter<float, cogip::parameter::WithBounds<0.872f, 1.127f>, cogip::parameter::WithFlashStorage<OTOS_LINEAR_SCALAR_KEY>> otos_linear_scalar{default_otos_linear_scalar};
 inline cogip::parameter::Parameter<float, cogip::parameter::WithBounds<0.872f, 1.127f>, cogip::parameter::WithFlashStorage<OTOS_ANGULAR_SCALAR_KEY>> otos_angular_scalar{default_otos_angular_scalar};
+// Sensor pose relative to the wheel axis middle, re-programmed on the chip when changed
+inline cogip::parameter::Parameter<float, cogip::parameter::WithFlashStorage<OTOS_OFFSET_X_KEY>> otos_offset_x_mm{default_otos_offset_x_mm};
+inline cogip::parameter::Parameter<float, cogip::parameter::WithFlashStorage<OTOS_OFFSET_Y_KEY>> otos_offset_y_mm{default_otos_offset_y_mm};
+inline cogip::parameter::Parameter<float, cogip::parameter::WithFlashStorage<OTOS_OFFSET_H_KEY>> otos_offset_h_deg{default_otos_offset_h_deg};
+inline cogip::parameter::Parameter<float, cogip::parameter::Clamp<0, 1000>, cogip::parameter::WithFlashStorage<OTOS_VELOCITY_FUSION_TAU_KEY>> otos_velocity_fusion_tau_ms{default_otos_velocity_fusion_tau_ms};
+inline cogip::parameter::Parameter<float, cogip::parameter::Clamp<0, 1>, cogip::parameter::WithFlashStorage<OTOS_ACCELEROMETER_FUSION_KEY>> otos_accelerometer_fusion{default_otos_accelerometer_fusion};
+inline cogip::parameter::Parameter<float, cogip::parameter::WithBounds<0.9f, 1.1f>, cogip::parameter::WithFlashStorage<OTOS_FORWARD_LINEAR_SCALE_KEY>> otos_forward_linear_scale{default_otos_forward_linear_scale};
+inline cogip::parameter::Parameter<float, cogip::parameter::WithBounds<0.9f, 1.1f>, cogip::parameter::WithFlashStorage<OTOS_BACKWARD_LINEAR_SCALE_KEY>> otos_backward_linear_scale{default_otos_backward_linear_scale};
 #endif
 
 // Linear pose PID (QUADPID chain)

@@ -14,6 +14,7 @@
 #include "log.h"
 #include "ztimer.h"
 
+#include <cmath>
 #include <cstring>
 
 #define ENABLE_DEBUG 0
@@ -73,12 +74,14 @@ int OTOS::update()
         return ret;
     }
 
-    ret = read_pose2d(REG_VEL_XL, velocity_, POS_LSB_TO_MM, HEADING_LSB_TO_DEG);
+    ret = read_pose2d(REG_VEL_XL, velocity_, VEL_LSB_TO_METERS_PER_S * METERS_TO_MM,
+                      HEADING_VEL_LSB_TO_DEG_PER_S);
     if (ret < 0) {
         return ret;
     }
 
-    ret = read_pose2d(REG_ACC_XL, acceleration_, POS_LSB_TO_MM, HEADING_LSB_TO_DEG);
+    ret = read_pose2d(REG_ACC_XL, acceleration_, ACC_LSB_TO_METERS_PER_S2 * METERS_TO_MM,
+                      HEADING_ACC_LSB_TO_RAD_PER_S2 * RAD_TO_DEG);
     if (ret < 0) {
         return ret;
     }
@@ -91,14 +94,14 @@ int OTOS::update()
 
 int OTOS::set_linear_scalar(float scalar)
 {
-    // Scalar stored as int8: (scalar - 1.0) * 1000, range 0.872-1.127
-    auto raw = static_cast<int8_t>((scalar - 1.0f) * 1000.0f + 0.5f);
+    // Scalar stored as int8: (scalar - 1.0) * 1000, range 0.872-1.127, nearest step both ways
+    auto raw = static_cast<int8_t>(std::lround((scalar - 1.0f) * 1000.0f));
     return write_reg(REG_SCALAR_LINEAR, static_cast<uint8_t>(raw));
 }
 
 int OTOS::set_angular_scalar(float scalar)
 {
-    auto raw = static_cast<int8_t>((scalar - 1.0f) * 1000.0f + 0.5f);
+    auto raw = static_cast<int8_t>(std::lround((scalar - 1.0f) * 1000.0f));
     return write_reg(REG_SCALAR_ANGULAR, static_cast<uint8_t>(raw));
 }
 
@@ -145,6 +148,33 @@ int OTOS::calibrate_imu(uint8_t num_samples)
 
     LOG_ERROR("OTOS: IMU calibration timeout\n");
     return -1;
+}
+
+int OTOS::start_imu_calibration(uint8_t num_samples)
+{
+    return write_reg(REG_IMU_CALIB, num_samples);
+}
+
+bool OTOS::imu_calibration_done()
+{
+    uint8_t status = 1;
+    return read_reg(REG_IMU_CALIB, &status) >= 0 && status == 0;
+}
+
+int OTOS::reset_tracking()
+{
+    return write_reg(REG_RESET, 0x01);
+}
+
+int OTOS::set_accelerometer_fusion(bool enabled)
+{
+    uint8_t config = 0;
+    int ret = read_reg(REG_SIGNAL_PROCESS, &config);
+    if (ret < 0) {
+        return ret;
+    }
+    config = enabled ? (config | SIGNAL_PROCESS_EN_ACC) : (config & ~SIGNAL_PROCESS_EN_ACC);
+    return write_reg(REG_SIGNAL_PROCESS, config);
 }
 
 int OTOS::read_regs(uint8_t reg, uint8_t* buf, size_t len)
