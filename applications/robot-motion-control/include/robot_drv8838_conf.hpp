@@ -148,20 +148,20 @@ constexpr float default_brake_angular_speed_pid_integral_limit = 8;
 // OTOS I2C address
 constexpr uint8_t otos_i2c_addr = 0x17;
 
-// OTOS calibration scalar defaults (range [0.872, 1.127]), neutral until calibrated.
-constexpr float default_otos_linear_scalar = 1.0f;
+// OTOS calibration scalar defaults (range [0.872, 1.127]), from cogip-otos-calibration
+constexpr float default_otos_linear_scalar = 0.963f;
 constexpr float default_otos_angular_scalar = 1.0f;
 
 // OTOS mounting offset relative to robot center, the wheel axis middle (mm, degrees),
-// X forward: the sensor is centered on the wheel axis
-constexpr float default_otos_offset_x_mm = 0.0f;
-constexpr float default_otos_offset_y_mm = 0.0f;
-constexpr float default_otos_offset_h_deg = 0.0f;
+// X forward, Y left, from cogip-otos-calibration: the sensor is near the wheel axis middle
+constexpr float default_otos_offset_x_mm = 1.1f;
+constexpr float default_otos_offset_y_mm = 1.5f;
+constexpr float default_otos_offset_h_deg = 0.19f;
 // Speed fusion time constant (ms) between the pose difference and the chip velocity,
 // 0 for the pose difference only
 constexpr float default_otos_velocity_fusion_tau_ms = 0;
 // 1 feeds the OTOS accelerometer to its tracking filters (chip default), 0 leaves it out
 constexpr float default_otos_accelerometer_fusion = 1;
 // Scale of the motion along the heading per direction, on top of the chip linear scalar, 1 for none
-constexpr float default_otos_forward_linear_scale = 1.0f;
-constexpr float default_otos_backward_linear_scale = 1.0f;
+constexpr float default_otos_forward_linear_scale = 1.000941f;
+constexpr float default_otos_backward_linear_scale = 0.998357f;
