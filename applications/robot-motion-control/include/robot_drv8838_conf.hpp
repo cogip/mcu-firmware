@@ -162,3 +162,6 @@ constexpr float default_otos_offset_h_deg = 0.0f;
 constexpr float default_otos_velocity_fusion_tau_ms = 0;
 // 1 feeds the OTOS accelerometer to its tracking filters (chip default), 0 leaves it out
 constexpr float default_otos_accelerometer_fusion = 1;
+// Scale of the motion along the heading per direction, on top of the chip linear scalar, 1 for none
+constexpr float default_otos_forward_linear_scale = 1.0f;
+constexpr float default_otos_backward_linear_scale = 1.0f;

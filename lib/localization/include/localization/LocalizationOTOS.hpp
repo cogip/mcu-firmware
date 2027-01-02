@@ -40,11 +40,15 @@ class LocalizationOTOS : public LocalizationInterface
                    const cogip::parameter::ParameterInterface<float>& offset_h_deg_,
                    const cogip::parameter::ParameterInterface<float>& velocity_fusion_tau_ms_,
                    const cogip::parameter::ParameterInterface<float>& accelerometer_fusion_,
+                   const cogip::parameter::ParameterInterface<float>& forward_linear_scale_,
+                   const cogip::parameter::ParameterInterface<float>& backward_linear_scale_,
                    float period_ms_)
             : linear_scalar(linear_scalar_), angular_scalar(angular_scalar_),
               offset_x_mm(offset_x_mm_), offset_y_mm(offset_y_mm_), offset_h_deg(offset_h_deg_),
               velocity_fusion_tau_ms(velocity_fusion_tau_ms_),
-              accelerometer_fusion(accelerometer_fusion_), period_ms(period_ms_)
+              accelerometer_fusion(accelerometer_fusion_),
+              forward_linear_scale(forward_linear_scale_),
+              backward_linear_scale(backward_linear_scale_), period_ms(period_ms_)
         {
         }
 
@@ -58,6 +62,10 @@ class LocalizationOTOS : public LocalizationInterface
         const cogip::parameter::ParameterInterface<float>& velocity_fusion_tau_ms;
         /// Non-zero feeds the chip accelerometer to its tracking filters
         const cogip::parameter::ParameterInterface<float>& accelerometer_fusion;
+        /// Scale of the motion along the heading, moving forward and backward, on top of the chip
+        /// linear scalar which both directions share: a pitching chip reads each way differently
+        const cogip::parameter::ParameterInterface<float>& forward_linear_scale;
+        const cogip::parameter::ParameterInterface<float>& backward_linear_scale;
         float period_ms;
     };
 
@@ -106,11 +114,21 @@ class LocalizationOTOS : public LocalizationInterface
     /// @brief Program the mounting offset on the chip and mark it as handled.
     void apply_offset();
 
+    /// @brief Scale of a motion along the heading, by its direction
+    float linear_scale(float linear) const
+    {
+        return linear < 0 ? params_.backward_linear_scale.get()
+                          : params_.forward_linear_scale.get();
+    }
+
     cogip::otos::OTOS& otos_;
     const Parameters params_;
     cogip::cogip_defs::Pose pose_;
     cogip::cogip_defs::Pose prev_pose_;
     cogip::cogip_defs::Polar polar_;
+    /// Chip position at the last cycle, the pose integrates its rescaled displacements
+    float chip_x_ = 0.0f;
+    float chip_y_ = 0.0f;
     bool first_update_;
     volatile bool recalibration_requested_ = false;
     bool recalibrating_ = false;

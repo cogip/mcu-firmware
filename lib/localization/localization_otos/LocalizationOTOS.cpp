@@ -84,6 +84,8 @@ void LocalizationOTOS::set_pose(float x, float y, float O)
     pose_.set_y(y);
     pose_.set_O(O);
     prev_pose_ = pose_;
+    chip_x_ = x;
+    chip_y_ = y;
     // While recalibrating the chip position is written back once done
     if (!recalibrating_) {
         otos_.set_position(x, y, O);
@@ -136,6 +138,8 @@ int LocalizationOTOS::update()
         otos_.reset_tracking();
         otos_.set_position(pose_.x(), pose_.y(), pose_.O());
         prev_pose_ = pose_;
+        chip_x_ = pose_.x();
+        chip_y_ = pose_.y();
         first_update_ = true;
         LOG_INFO("OTOS: recalibrated\n");
         return 0;
@@ -151,9 +155,25 @@ int LocalizationOTOS::update()
     // Store previous pose for delta computation
     prev_pose_ = pose_;
 
-    // Update pose from sensor (already in mm and degrees)
-    pose_.set_x(otos_pose.x);
-    pose_.set_y(otos_pose.y);
+    // The chip scalar is shared by both directions: its displacement along the heading is
+    // rescaled per direction and integrated, the heading is the chip one
+    const float chip_dx = otos_pose.x - chip_x_;
+    const float chip_dy = otos_pose.y - chip_y_;
+    chip_x_ = otos_pose.x;
+    chip_y_ = otos_pose.y;
+    const float heading_rad = DEG2RAD(prev_pose_.O());
+    const float chip_linear = chip_dx * cos(heading_rad) + chip_dy * sin(heading_rad);
+    // Above 5 m/s the chip pose was set elsewhere, it is taken as is
+    constexpr float max_displacement_mm_per_s = 5000.0f;
+    if (first_update_ ||
+        hypot(chip_dx, chip_dy) > max_displacement_mm_per_s * params_.period_ms / 1000.0f) {
+        pose_.set_x(otos_pose.x);
+        pose_.set_y(otos_pose.y);
+    } else {
+        const float correction = (linear_scale(chip_linear) - 1.0f) * chip_linear;
+        pose_.set_x(pose_.x() + chip_dx + correction * cos(heading_rad));
+        pose_.set_y(pose_.y() + chip_dy + correction * sin(heading_rad));
+    }
     pose_.set_O(otos_pose.h);
 
     // On first update, no meaningful delta
@@ -166,6 +186,7 @@ int LocalizationOTOS::update()
         const float heading_now_rad = DEG2RAD(pose_.O());
         prev_chip_linear_mm_per_s_ =
             velocity.x * cos(heading_now_rad) + velocity.y * sin(heading_now_rad);
+        prev_chip_linear_mm_per_s_ *= linear_scale(prev_chip_linear_mm_per_s_);
         prev_chip_angular_deg_per_s_ = velocity.h;
         first_update_ = false;
         return 0;
@@ -173,10 +194,7 @@ int LocalizationOTOS::update()
 
     // Compute linear delta by projecting displacement onto heading direction
     // (matches the convention of LocalizationDifferential where positive = forward)
-    float dx = pose_.x() - prev_pose_.x();
-    float dy = pose_.y() - prev_pose_.y();
-    float heading_rad = DEG2RAD(prev_pose_.O());
-    float delta_linear = dx * cos(heading_rad) + dy * sin(heading_rad);
+    float delta_linear = chip_linear * linear_scale(chip_linear);
 
     // Compute angular delta, normalized to [-180, 180]
     float delta_angular = limit_angle_deg(pose_.O() - prev_pose_.O());
@@ -187,10 +205,11 @@ int LocalizationOTOS::update()
     // part of the latter.
     const auto& velocity = otos_.velocity();
     const float heading_now_rad = DEG2RAD(pose_.O());
-    const float chip_linear_mm_per_s =
+    float chip_linear_mm_per_s =
         velocity.x * cos(heading_now_rad) + velocity.y * sin(heading_now_rad);
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_linear_speed"),
                                       chip_linear_mm_per_s);
+    chip_linear_mm_per_s *= linear_scale(chip_linear_mm_per_s);
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_angular_speed"), velocity.h);
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_velocity_x"), velocity.x);
     telemetry::Telemetry::send<float>(cogip::utils::hash_key("otos_velocity_y"), velocity.y);
